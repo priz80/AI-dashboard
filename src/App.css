@@ -805,10 +805,10 @@ td {
 } */
 
 @media (max-width: 480px) {
-  .search-control {
+  /* .search-control {
     min-width: 0;
     flex: 1;
-  }
+  } */
 }
 
 @keyframes skeleton-shimmer {
@@ -837,6 +837,11 @@ td {
 }
 
 @media (max-width: 1080px) {
+  .search-control {
+    min-width: 0;
+    flex: 1;
+  }
+  
   .dashboard {
     grid-template-columns: 1fr;
   }
