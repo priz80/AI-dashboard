@@ -74,12 +74,12 @@ RUNFORGE — это веб-приложение, позволяющее разр
 
 ### 8. API
 
-- **Локально:** `json-server` на порту **3001**, данные из `db.json`, загрузка через `fetch("http://localhost:3001/runs")`
-- **Продакшен (Vercel):** Serverless-функция `api/runs.js`, данные захардкожены, загрузка через `fetch("/api/runs")`
+- **Локально:** `json-server` на порту **3001**, данные из `db.json`, загрузка через `import.meta.env.DEV ? "http://localhost:3001/runs" : "/api/runs"`
+- **Продакшен (Vercel):** Serverless-функция `api/runs.js`, данные захардкожены, загрузка через `/api/runs`
 
 ---
 
-## 🚧 Не реализовано (UI-разметка подготовлена)
+## 🚧 Развитие проекта (UI-разметка подготовлена)
 
 | Функция                        | Статус UI         | Описание                                                                                          |
 | ------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@ RUNFORGE — это веб-приложение, позволяющее разр
 | **Сортировка таблицы**         | ❌ Нет            | Нет возможности сортировать по колонкам                                                           |
 | **Редактирование/удаление**    | ❌ Нет            | Нет действий над запусками                                                                        |
 | **Тёмная тема**                | ⚠️ Частично       | `index.css` содержит переменные для dark mode, но основной интерфейс (`App.css`) не переключается |
-| **Backend-интеграция**         | ❌ Нет            | Данные захардкожены в `db.json`, нет реального API                                                |
+| **Backend-интеграция**         | ✅ Частично   | Данные захардкожены в `api/runs.js` (Vercel), локально — `db.json` + json-server |
 
 ---
 
@@ -154,7 +154,7 @@ npm run dev
 
 Запускает React-приложение на **http://localhost:5173**.
 
-> **Важно:** Оба процесса должны работать одновременно. `App.tsx` делает запрос к `http://localhost:3001/runs`. Если json-server не запущен, таблица покажет состояние ошибки с кнопкой «Повторить».
+> **Важно:** Оба процесса должны работать одновременно. `App.tsx` использует условный URL `import.meta.env.DEV ? "http://localhost:3001/runs" : "/api/runs"`. Если json-server не запущен, таблица покажет состояние ошибки с кнопкой «Повторить».
 
 ### Сборка для продакшена
 
@@ -216,15 +216,15 @@ npm run test:run
 
 | Файл | Назначение |
 |---|---|
-| `api/runs.ts` | Serverless-функция, отдаёт данные запусков при запросе `GET /api/runs` |
+| `api/runs.js` | Serverless-функция, отдаёт данные запусков при запросе `GET /api/runs` |
 | `vercel.json` | Роутинг: `/api/*` → serverless-функция, остальное → `index.html` |
-| `src/App.tsx` | `fetch("/api/runs")` — относительный путь, работает и локально, и на продакшене |
+| `src/App.tsx` | `import.meta.env.DEV ? "http://localhost:3001/runs" : "/api/runs"` — условный URL, работает и локально, и на продакшене |
 
 ### Процесс деплоя
 
 1. Запушить изменения в GitHub-репозиторий
 2. Vercel автоматически обнаруживает репозиторий и запускает билд
-3. Serverless-функция `api/runs.ts` разворачивается как отдельный endpoint
+3. Serverless-функция `api/runs.js` разворачивается как отдельный endpoint
 4. Статические файлы `dist/` развёртываются как SPA
 
 > **Важно:** Данные захардкожены в `api/runs.js` (JavaScript), так как Vercel serverless-функции не поддерживают TypeScript без дополнительной конфигурации. Для продакшена с реальным API замените функцию на вызов внешнего REST API.
@@ -242,6 +242,10 @@ AI-dashboard/
 │   │   ├── RunsTable.tsx            # Таблица запусков
 │   │   ├── RunsToolbar.tsx          # Поиск и фильтр
 │   │   └── RunDetailsModal.tsx      # Модальное окно деталей
+│   ├── hooks/
+│   │   ├── useAppState.ts           # Управление загрузкой и ошибками
+│   │   ├── useRuns.ts               # Состояние runs и модального окна
+│   │   └── useFilters.ts            # Статус-фильтр, поиск, filteredRuns
 │   ├── types/
 │   │   └── run.ts                   # TypeScript-типы (Run, RunStatus)
 │   ├── test/
@@ -268,62 +272,3 @@ AI-dashboard/
 
 ---
 
-## 🏗 Архитектура
-
-```mermaid
-graph TB
-    subgraph "Browser"
-        App["App.tsx<br/>(состояние, загрузка данных)"]
-        Sidebar["Sidebar.tsx"]
-        Header["ProjectHeader.tsx"]
-        Table["RunsTable.tsx<br/>(таблица + skeleton)"]
-        Toolbar["RunsToolbar.tsx<br/>(поиск + фильтр)"]
-        Modal["RunDetailsModal.tsx"]
-    end
-
-    subgraph "Vercel Serverless"
-        API["api/runs.js<br/>GET /api/runs"]
-    end
-
-    subgraph "Mock Backend (локально)"
-        JS["json-server<br/>port 3001"]
-        DB["db.json"]
-    end
-
-    App --> Sidebar
-    App --> Header
-    App --> Table
-    App --> Toolbar
-    App --> Modal
-
-    App -.->|fetch /api/runs| API
-    App -.->|fetch localhost:3001| JS
-    JS --> DB
-```
-
----
-
-## 📦 Зависимости
-
-### Production
-
-| Пакет       | Версия  | Назначение    |
-| ----------- | ------- | ------------- |
-| `react`     | ^19.3.1 | UI-библиотека |
-| `react-dom` | ^19.3.1 | Рендеринг DOM |
-
-### Development
-
-| Пакет                         | Версия   | Назначение                     |
-| ----------------------------- | -------- | ------------------------------ |
-| `vite`                        | ^8.4.0   | Сборщик / dev-сервер           |
-| `typescript`                  | ~6.0.3   | Типизация                      |
-| `@vitejs/plugin-react`        | ^6.3.0   | Babel-плагин для JSX           |
-| `json-server`                 | ^0.17.4  | Mock REST API                  |
-| `eslint`                      | ^10.15.0 | Линтинг                        |
-| `typescript-eslint`           | ^8.73.0  | ESLint для TS                  |
-| `vitest`                      | ^5.1.2   | Тестирование                   |
-| `@testing-library/react`      | ^16.3.3  | Тестирование React-компонентов |
-| `@testing-library/user-event` | ^14.6.13 | Имитация действий пользователя |
-| `@testing-library/jest-dom`   | ^8.0.0   | Matchers DOM для тестов        |
-| `jsdom`                       | ^29.1.1  | DOM-окружение для Vitest       |
