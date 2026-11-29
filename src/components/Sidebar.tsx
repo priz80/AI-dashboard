@@ -1,3 +1,6 @@
+
+import {navItems} from "../types/navitem";
+
 export const Sidebar = () => (
   <aside className="sidebar">
     <a className="workspace-brand" href="#" aria-label="Runforge workspace">
@@ -16,24 +19,17 @@ export const Sidebar = () => (
     </a>
 
     <div className="sidebar-label">WORKSPACE</div>
-    <nav className="side-nav" aria-label="Workspace">
-      <a className="nav-item active" href="#">
-        <span className="nav-icon">R</span>Runs
-      </a>
-      <a className="nav-item" href="#">
-        <span className="nav-icon">P</span>Projects
-      </a>
-      <a className="nav-item" href="#">
-        <span className="nav-icon">D</span>Devboxes
-      </a>
-      <a className="nav-item" href="#">
-        <span className="nav-icon">V</span>Previews
-      </a>
-      <a className="nav-item" href="#">
-        <span className="nav-icon">S</span>Snapshots
-      </a>
-    </nav>
+    
 
+<nav className="side-nav" aria-label="Workspace">
+      {navItems.map((item) => (
+        <a key={item.path} className="nav-item" href={item.path}>
+          <span className="nav-icon">{item.icon}</span>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    
     <a className="nav-item settings-link" href="#">
       <span className="nav-icon">⚙</span>
       Settings
