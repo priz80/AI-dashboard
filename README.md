@@ -72,10 +72,10 @@ RUNFORGE — это веб-приложение, позволяющее разр
 - `aria-modal` и `role="dialog"` для модального окна
 - `prefers-reduced-motion` — отключение анимации скелетона
 
-### 8. Mock API (локально) и Serverless API (продакшен)
+### 8. API
 
 - **Локально:** `json-server` на порту **3001**, данные из `db.json`, загрузка через `fetch("http://localhost:3001/runs")`
-- **Продакшен:** Serverless-функция `api/runs.ts` на Vercel, данные захардкожены, загрузка через `fetch("/api/runs")`
+- **Продакшен (Vercel):** Serverless-функция `api/runs.js`, данные захардкожены, загрузка через `fetch("/api/runs")`
 
 ---
 
@@ -111,7 +111,7 @@ npm install
 
 ### Запуск в режиме разработки
 
-Проект требует **два терминала**:
+Проект требует **два терминала** для локальной разработки:
 
 #### Терминал 1 — Mock API (json-server)
 
@@ -121,6 +121,31 @@ npm run mock
 
 Запускает локальный REST API на **http://localhost:3001** с данными из `db.json`.
 
+**Структура `db.json`:**
+```json
+{
+  "runs": [
+    {
+      "id": "run-001",
+      "task": "Auth refactor",
+      "repository": "web-platform",
+      "agent": "Claude Code",
+      "branch": "feature/auth-refactor",
+      "status": "RUNNING",
+      "statusLabel": "Выполняется",
+      "startedAt": "2026-11-27T10:42:00Z"
+    }
+  ]
+}
+```
+
+**Доступные эндпоинты:**
+- `GET /runs` — список всех запусков
+- `GET /runs/:id` — запуск по ID
+- `POST /runs` — создать запуск
+- `PUT /runs/:id` — обновить запуск
+- `DELETE /runs/:id` — удалить запуск
+
 #### Терминал 2 — Dev-сервер (Vite)
 
 ```bash
@@ -129,7 +154,7 @@ npm run dev
 
 Запускает React-приложение на **http://localhost:5173**.
 
-> **Важно:** Оба процесса должны работать одновременно. Если json-server не запущен или запрос завершится ошибкой, таблица покажет отдельное состояние ошибки с описанием проблемы и кнопкой «Повторить». Пустой ответ API или отсутствие совпадений поиска/фильтра показывают «NO DATA» с кнопкой «Reset filter and reload».
+> **Важно:** Оба процесса должны работать одновременно. `App.tsx` делает запрос к `http://localhost:3001/runs`. Если json-server не запущен, таблица покажет состояние ошибки с кнопкой «Повторить».
 
 ### Сборка для продакшена
 
@@ -202,7 +227,7 @@ npm run test:run
 3. Serverless-функция `api/runs.ts` разворачивается как отдельный endpoint
 4. Статические файлы `dist/` развёртываются как SPA
 
-> **Важно:** Данные захардкожены в `api/runs.ts`, так как `import` JSON не поддерживается в Vercel serverless-функциях. Для продакшена с реальным API замените функцию на вызов внешнего REST API.
+> **Важно:** Данные захардкожены в `api/runs.js` (JavaScript), так как Vercel serverless-функции не поддерживают TypeScript без дополнительной конфигурации. Для продакшена с реальным API замените функцию на вызов внешнего REST API.
 
 ---
 
@@ -227,7 +252,7 @@ AI-dashboard/
 │   ├── main.tsx                     # Точка входа
 │   └── index.css                    # Глобальные стили, CSS-переменные
 ├── api/
-│   └── runs.ts                  # Serverless API (Vercel)
+│   └── runs.js                  # Serverless API (Vercel)
 ├── public/
 │   └── favicon.svg
 ├── db.json                          # Mock-данные (json-server)
@@ -257,7 +282,7 @@ graph TB
     end
 
     subgraph "Vercel Serverless"
-        API["api/runs.ts<br/>GET /api/runs"]
+        API["api/runs.js<br/>GET /api/runs"]
     end
 
     subgraph "Mock Backend (локально)"
