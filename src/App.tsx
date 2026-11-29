@@ -6,12 +6,17 @@ import { RunsTable } from "./components/RunsTable";
 import { RunsToolbar } from "./components/RunsToolbar";
 import { Sidebar } from "./components/Sidebar";
 import type { Run, RunStatusFilter } from "./types/run";
+import { useAppState } from "./hooks/useAppState";
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const { isLoading, loadError, startLoading, stopLoading, setError } =
+    useAppState();
+  // const [isLoading, setIsLoading] = useState(true);
+  // const [loadError, setLoadError] = useState<string | null>(null);
+
   const [runs, setRuns] = useState<Run[]>([]);
   const [selectedRun, setSelectedRun] = useState<Run | null>(null);
+
   const [statusFilter, setStatusFilter] = useState<RunStatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -30,8 +35,38 @@ function App() {
     });
   }, [runs, statusFilter, normalizedQuery]);
 
+  // useEffect(() => {
+  //   const loadInitialRuns = async () => {
+  //     try {
+  //       const [response] = await Promise.all([
+  //         fetch("/api/runs"),
+  //         new Promise((resolve) => window.setTimeout(resolve, 700)),
+  //       ]);
+
+  //       if (!response.ok) {
+  //         throw new Error(`Ошибка загрузки: ${response.status}`);
+  //       }
+
+  //       const data: Run[] = await response.json();
+  //       setRuns(data);
+  //     } catch (error) {
+  //       const message =
+  //         error instanceof Error ? error.message : "Failed to load launches";
+  //       console.error("Failed to load launches:", error);
+  //       setRuns([]);
+  //       setLoadError(message);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   void loadInitialRuns();
+  // }, []);
+
   useEffect(() => {
     const loadInitialRuns = async () => {
+      startLoading();
+
       try {
         const [response] = await Promise.all([
           fetch("/api/runs"),
@@ -39,7 +74,8 @@ function App() {
         ]);
 
         if (!response.ok) {
-          throw new Error(`Ошибка загрузки: ${response.status}`);
+          throw new Error(`
+Loading error: ${response.status}`);
         }
 
         const data: Run[] = await response.json();
@@ -48,15 +84,20 @@ function App() {
         const message =
           error instanceof Error ? error.message : "Failed to load launches";
         console.error("Failed to load launches:", error);
-        setRuns([]);
-        setLoadError(message);
+        setError(message);
       } finally {
-        setIsLoading(false);
+        stopLoading();
       }
     };
 
     void loadInitialRuns();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const retryLoad = () => {
+    startLoading();
+    window.location.reload();
+  };
 
   const openRun = (run: Run) => {
     previousFocusRef.current = document.activeElement as HTMLElement;
@@ -70,11 +111,11 @@ function App() {
     setSelectedRun(null);
   };
 
-  const retryLoad = () => {
-    setIsLoading(true);
-    setLoadError(null);
-    window.location.reload();
-  };
+  // const retryLoad = () => {
+  //   setIsLoading(true);
+  //   setLoadError(null);
+  //   window.location.reload();
+  // };
 
   const resetFilterAndReload = () => {
     setStatusFilter("all");
@@ -107,10 +148,7 @@ function App() {
           />
         </section>
 
-        <RunDetailsModal
-          run={selectedRun}
-          onClose={closeRun}
-        />
+        <RunDetailsModal run={selectedRun} onClose={closeRun} />
 
         <footer className="main-footer">
           <span>
