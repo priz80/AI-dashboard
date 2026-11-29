@@ -61,7 +61,7 @@ const runs = [
   },
 ];
 
-const data = require("../db.json");
+
 export default function handler(_req, res) {
-  res.status(200).json(data.runs);
+  res.status(200).json(runs);
 }
