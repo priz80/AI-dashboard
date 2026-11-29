@@ -66,7 +66,7 @@ describe("App runs", () => {
 
     await user.type(
       screen.getByRole("searchbox", {
-        name: "Поиск по названию запуска или репозиторию",
+        name: "Search by runs name or repository",
       }),
       "payment",
     );
