@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProjectHeader } from "./components/ProjectHeader";
 import { RunDetailsModal } from "./components/RunDetailsModal";
 import { RunsTable } from "./components/RunsTable";
@@ -7,19 +7,16 @@ import { RunsToolbar } from "./components/RunsToolbar";
 import { Sidebar } from "./components/Sidebar";
 import type { Run, RunStatusFilter } from "./types/run";
 import { useAppState } from "./hooks/useAppState";
+import { useRuns } from "./hooks/useRuns";
 
 function App() {
   const { isLoading, loadError, startLoading, stopLoading, setError } =
     useAppState();
-
-  const [runs, setRuns] = useState<Run[]>([]);
-  const [selectedRun, setSelectedRun] = useState<Run | null>(null);
+  const { runs, setRuns, selectedRun, openRun, closeRun } = useRuns();
 
   const [statusFilter, setStatusFilter] = useState<RunStatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const filteredRuns = useMemo(() => {
     return runs.filter((run) => {
@@ -46,8 +43,7 @@ function App() {
         ]);
 
         if (!response.ok) {
-          throw new Error(`
-Loading error: ${response.status}`);
+          throw new Error(`Loading error: ${response.status}`);
         }
 
         const data: Run[] = await response.json();
@@ -71,28 +67,10 @@ Loading error: ${response.status}`);
     window.location.reload();
   };
 
-  const openRun = (run: Run) => {
-    previousFocusRef.current = document.activeElement as HTMLElement;
-    setSelectedRun(run);
-  };
-
-  const closeRun = () => {
-    if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-    }
-    setSelectedRun(null);
-  };
-
-  // const retryLoad = () => {
-  //   setIsLoading(true);
-  //   setLoadError(null);
-  //   window.location.reload();
-  // };
-
   const resetFilterAndReload = () => {
     setStatusFilter("all");
     setSearchQuery("");
-    setSelectedRun(null);
+    closeRun();
     window.location.reload();
   };
 
