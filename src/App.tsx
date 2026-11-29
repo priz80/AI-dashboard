@@ -39,7 +39,9 @@ function App() {
 
       try {
         const [response] = await Promise.all([
-          fetch("/api/runs"),
+          fetch(
+            import.meta.env.DEV ? "http://localhost:3001/runs" : "/api/runs",
+          ),
           new Promise((resolve) => window.setTimeout(resolve, 700)),
         ]);
 
