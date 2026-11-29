@@ -11,8 +11,6 @@ import { useAppState } from "./hooks/useAppState";
 function App() {
   const { isLoading, loadError, startLoading, stopLoading, setError } =
     useAppState();
-  // const [isLoading, setIsLoading] = useState(true);
-  // const [loadError, setLoadError] = useState<string | null>(null);
 
   const [runs, setRuns] = useState<Run[]>([]);
   const [selectedRun, setSelectedRun] = useState<Run | null>(null);
@@ -34,34 +32,6 @@ function App() {
       return matchesStatus && matchesSearch;
     });
   }, [runs, statusFilter, normalizedQuery]);
-
-  // useEffect(() => {
-  //   const loadInitialRuns = async () => {
-  //     try {
-  //       const [response] = await Promise.all([
-  //         fetch("/api/runs"),
-  //         new Promise((resolve) => window.setTimeout(resolve, 700)),
-  //       ]);
-
-  //       if (!response.ok) {
-  //         throw new Error(`Ошибка загрузки: ${response.status}`);
-  //       }
-
-  //       const data: Run[] = await response.json();
-  //       setRuns(data);
-  //     } catch (error) {
-  //       const message =
-  //         error instanceof Error ? error.message : "Failed to load launches";
-  //       console.error("Failed to load launches:", error);
-  //       setRuns([]);
-  //       setLoadError(message);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-
-  //   void loadInitialRuns();
-  // }, []);
 
   useEffect(() => {
     const loadInitialRuns = async () => {
