@@ -1,34 +1,26 @@
 import "./App.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { ProjectHeader } from "./components/ProjectHeader";
 import { RunDetailsModal } from "./components/RunDetailsModal";
 import { RunsTable } from "./components/RunsTable";
 import { RunsToolbar } from "./components/RunsToolbar";
 import { Sidebar } from "./components/Sidebar";
-import type { Run, RunStatusFilter } from "./types/run";
+import type { Run } from "./types/run";
 import { useAppState } from "./hooks/useAppState";
 import { useRuns } from "./hooks/useRuns";
+import { useFilters } from "./hooks/useFilters";
 
 function App() {
   const { isLoading, loadError, startLoading, stopLoading, setError } =
     useAppState();
   const { runs, setRuns, selectedRun, openRun, closeRun } = useRuns();
-
-  const [statusFilter, setStatusFilter] = useState<RunStatusFilter>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filteredRuns = useMemo(() => {
-    return runs.filter((run) => {
-      const matchesStatus =
-        statusFilter === "all" || run.status.toLowerCase() === statusFilter;
-      const matchesSearch =
-        normalizedQuery === "" ||
-        run.task.toLowerCase().includes(normalizedQuery) ||
-        run.repository.toLowerCase().includes(normalizedQuery);
-      return matchesStatus && matchesSearch;
-    });
-  }, [runs, statusFilter, normalizedQuery]);
+  const {
+    filteredRuns,
+    statusFilter,
+    setStatusFilter,
+    searchQuery,
+    setSearchQuery,
+  } = useFilters(runs);
 
   useEffect(() => {
     const loadInitialRuns = async () => {
