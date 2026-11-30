@@ -14,11 +14,6 @@ export const RunsToolbar = ({
   onStatusChange,
 }: RunsToolbarProps) => (
   <div className="runs-toolbar">
-    {/* <div className="toolbar-tabs">
-      <button className="toolbar-tab selected" type="button">
-        List of runs
-      </button>
-    </div> */}
     <div className="toolbar-actions">
       <label className="tool-button search-control">
         <span className="search-icon" aria-hidden="true" />

@@ -798,18 +798,7 @@ td {
   font-weight: 650;
 }
 
-/* .empty-state button:hover,
-.error-state button:hover {
-  background: #edf5f1;
-  border-color: #c7dacf;
-} */
 
-@media (max-width: 480px) {
-  /* .search-control {
-    min-width: 0;
-    flex: 1;
-  } */
-}
 
 @keyframes skeleton-shimmer {
   from {

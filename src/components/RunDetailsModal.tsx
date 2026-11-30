@@ -11,7 +11,7 @@ export const RunDetailsModal = ({ run, onClose }: RunDetailsModalProps) => {
   const focusableSelector =
     'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-  // Escape to close
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -21,7 +21,7 @@ export const RunDetailsModal = ({ run, onClose }: RunDetailsModalProps) => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  // Focus trap
+
   useEffect(() => {
     const modal = modalRef.current;
     if (!modal) return;
@@ -54,7 +54,7 @@ export const RunDetailsModal = ({ run, onClose }: RunDetailsModalProps) => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Focus first focusable element on open
+
   useEffect(() => {
     const modal = modalRef.current;
     if (!modal) return;
@@ -65,7 +65,7 @@ export const RunDetailsModal = ({ run, onClose }: RunDetailsModalProps) => {
     }
   }, [run]);
 
-  // Prevent body scroll
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
